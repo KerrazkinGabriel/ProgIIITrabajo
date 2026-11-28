@@ -12,6 +12,13 @@ public class GestorUsuario {
 
 	private String emailRecordado = ""; // Si el usuario marca recordar email
 
+	//Cuentas de prueba
+	public GestorUsuario() {
+		registrar(new  Usuario("admin@cine.com", "Admin", "Cine", LocalDate.of(2000, 1, 1),"666666601", "", "00000001A", "admin1234", TipoUsuario.ADMIN));
+		registrar(new  Usuario("premium@cine.com", "Premium", "Cine", LocalDate.of(2000, 2, 2),"666666602", "", "00000002A", "premium1234", TipoUsuario.PREMIUM)); 
+
+	}
+	
 	private String normCorreo(String email) {// Hacemos que el correo sea automaticamanete en mayusculas y sin espacios
 												// para evitar confusiones
 		return email.trim().toLowerCase();

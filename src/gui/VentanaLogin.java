@@ -22,6 +22,8 @@ import domain.Usuario;
 
 public class VentanaLogin extends JFrame {
 
+	private static final long serialVersionUID = 1L;
+
 	private GestorUsuario gestor;
 
 	private JTextField email = new JTextField();
@@ -41,7 +43,7 @@ public class VentanaLogin extends JFrame {
 		setTitle("Cine - Inicia Sesión");
 		setSize(480, 560);
 		setLocationRelativeTo(null);
-		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // solo cerramos el login
 		setLayout(new BorderLayout());
 
 		// Barra de arriba más el titulo
@@ -137,7 +139,6 @@ public class VentanaLogin extends JFrame {
 					JOptionPane.showMessageDialog(this, "¡Bienvenido, " + user.getNombre() + "!");
 
 					dispose();
-					new VentanaPrincipal();
 
 				} else if (gestor.existeEmail(correo)) {
 					errorCon.setText("Error esa no es la contraseña. ¿Quieres recuperarla?");
