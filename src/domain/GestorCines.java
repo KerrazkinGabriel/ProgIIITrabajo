@@ -12,6 +12,12 @@ public class GestorCines {
 		cines.add(new Cine("Cine Donosti", "Donosti", "Paseo de la concha 2", "Jueves entradas a 5€"));
 		cines.add(new Cine("Cine Gran Vía", "Bilbao", "Gran Vía 2",
 				"Si vienes acompañado de 5 personas te llevas unas palomitas gratis"));
+		cines.add(new Cine("Cine Vitoria", "Vitoria", "Calle Dato 10",
+				"Socios -10%"));
+		cines.add(new Cine("Cine Kursaal", "Donosti", "Paseo de Zurriola 1",
+				"Premium -20%"));
+		cines.add(new Cine("Cine Florida", "Vitoria", "Calle Florida 15",
+				"Domigos, palomitas pequeñas gratis"));
 	}
 
 	public ArrayList<Cine> getCines() {
