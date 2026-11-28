@@ -11,7 +11,6 @@ import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollBar;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 
@@ -31,7 +30,7 @@ public class VentanaCinesZona extends JFrame {
 		this.gestor = gestor;
 
 		setTitle("Cine - Nuestros Cines");
-		setSize(1300, 380);
+		setSize(820, 540);
 		setLocationRelativeTo(null);
 
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -47,7 +46,7 @@ public class VentanaCinesZona extends JFrame {
 
 		JLabel textoZona = new JLabel("Zona ");
 		textoZona.setFont(new Font("Arial", Font.BOLD, 16));
-		titulo.setForeground(RendererCineZona.ROJO);
+		textoZona.setForeground(RendererCineZona.ROJO);
 
 		JPanel panelZona = new JPanel(new FlowLayout());
 		panelZona.setBackground(RendererCineZona.NEGRO);
@@ -102,7 +101,7 @@ public class VentanaCinesZona extends JFrame {
 	}
 
 	private void cargarTabla() {
-		String zona = (String) comboZonas.getSelectedItem(); //preguntamos que zona esta seleccionada actualmente
+		String zona = (String) comboZonas.getSelectedItem(); // preguntamos que zona esta seleccionada actualmente
 		if (zona == null) {
 			return;
 		}

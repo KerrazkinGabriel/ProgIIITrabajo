@@ -23,7 +23,9 @@ public class RendererCineZona extends DefaultTableCellRenderer {
 		super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
 
 		setHorizontalAlignment(JLabel.CENTER);// Centramos el texto en las celdas
-
+		setToolTipText(null);
+		
+		
 		if (!isSelected) {
 			if (row % 2 == 0) { // par o impar
 				setBackground(Color.WHITE);

@@ -15,7 +15,6 @@ public class Entrada {
 
 	private TipoEntrada tipo;
 	private TipoUsuario tipoUser;
-	private boolean userRegistraso;
 	private LocalDate fecha;
 
 	public Entrada(TipoEntrada tipo, TipoUsuario tipoUser, LocalDate fecha) {
@@ -44,10 +43,6 @@ public class Entrada {
 		return tipoUser != null;
 	}
 
-	public void setUserRegistraso(boolean userRegistraso) {
-		this.userRegistraso = userRegistraso;
-	}
-
 	public LocalDate getFecha() {
 		return fecha;
 	}
@@ -64,7 +59,7 @@ public class Entrada {
 
 		}
 		return "Entrada[ tipo: " + tipo + ", usuario: " + quien + ", fecha: " + fecha + ", precio final: "
-				+ getPrecioFinal() + "€" + "]";
+				+String.format("%2.f", getPrecioFinal()) + "€" + "]";
 	}
 
 	// Método precio base de las entradas
@@ -80,6 +75,8 @@ public class Entrada {
 			return 5.00;
 		} else if (tipo == TipoEntrada.VIP) {
 			return 9.50;
+		}else if (tipo == TipoEntrada.DISCAPACITADO) {
+			return 7; 
 		}
 		return 0;
 	}
@@ -98,9 +95,9 @@ public class Entrada {
 
 	public double getPrecioFinal() {
 		double precio = getPrecioBase();
-		if (userRegistraso) {
-			precio = precio * (1 - descuentoReg);
-		}
+
+		precio = precio * (1 - descuentoReg);
+
 		if (isDiaEspectador()) {
 			precio = precio * (1 - descuentoDiaEspectador);
 		}
