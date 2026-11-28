@@ -250,7 +250,7 @@ public class VentanaPrincipal extends JFrame {
 	}
 
 	// aqui poner con la bdd 
-	
+	//ejemplos generados con gemini
 	private void inicializarDatosCartelera() {
 		cartelera = new ArrayList<>();
 		cartelera.add(new PeliculaItem(
@@ -386,7 +386,7 @@ public class VentanaPrincipal extends JFrame {
 		fila.add(panelInfo, BorderLayout.CENTER);
 		return fila;
 	}
-
+	//codigo asistido por gemini para tener ejemplos
 	private void abrirSeleccionAsientos(String titulo, String cine, String dia) {
 		try {
 			// Nota: En tu VentanaAsientos actual, 'sala' debe pasarse inicializada
