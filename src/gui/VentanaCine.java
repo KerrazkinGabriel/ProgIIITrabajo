@@ -1,12 +1,10 @@
 package gui;
-
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Image;
 import java.net.URL;
-
 import javax.swing.BorderFactory;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -16,11 +14,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 import javax.swing.SwingConstants;
-
 public class VentanaCine extends JFrame {
-
 	private static final long serialVersionUID = 1L;
-
 	// Datos guardados en arrays simples
 	private String[] titulos = { "Digger", "La Bola Negra", "Resident Evil", "Insidious" };
 	private String[] directores = {
@@ -49,9 +44,7 @@ public class VentanaCine extends JFrame {
 		"/resource/clayface.png",
 		"/resource/sentidoYSensibilidad.png"
 	};
-
 	private int indice = 0;
-
 	private JLabel Imagen;
 	private JLabel Titulo;
 	private JLabel Director;
@@ -59,12 +52,10 @@ public class VentanaCine extends JFrame {
 	private JLabel Duracion;
 	private JLabel Puntuacion;
 	private JTextArea txtSinopsis;
-
 	// Constructor vacío (para el botón "Películas")
 	public VentanaCine() {
 		this(null);
 	}
-
 	// Constructor con título (para abrir desde VentanaBuscar)
 	public VentanaCine(String tituloBuscado) {
 		if (tituloBuscado != null) {
@@ -75,22 +66,18 @@ public class VentanaCine extends JFrame {
 				}
 			}
 		}
-
 		setTitle("CineDeusto - Películas");
 		setSize(650, 420);
 		setLocationRelativeTo(null);
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		setLayout(new BorderLayout(10, 10));
-
 		// Izquierda: Imagen de la película
 		Imagen = new JLabel("Sin imagen", SwingConstants.CENTER);
 		Imagen.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 		add(Imagen, BorderLayout.WEST);
-
 		// Centro: Datos y sinopsis
 		JPanel panelCentro = new JPanel(new BorderLayout(5, 5));
 		panelCentro.setBorder(BorderFactory.createEmptyBorder(10, 5, 10, 10));
-
 		JPanel panelDatos = new JPanel(new GridLayout(5, 1, 2, 2));
 		Titulo = new JLabel();
 		Titulo.setFont(new Font("Arial", Font.BOLD, 18));
@@ -98,28 +85,23 @@ public class VentanaCine extends JFrame {
 		Actores = new JLabel();
 		Duracion = new JLabel();
 		Puntuacion = new JLabel();
-
 		panelDatos.add(Titulo);
 		panelDatos.add(Director);
 		panelDatos.add(Actores);
 		panelDatos.add(Duracion);
 		panelDatos.add(Puntuacion);
-
 		txtSinopsis = new JTextArea();
 		txtSinopsis.setLineWrap(true);
 		txtSinopsis.setWrapStyleWord(true);
 		txtSinopsis.setEditable(false);
-
 		panelCentro.add(panelDatos, BorderLayout.NORTH);
 		panelCentro.add(new JScrollPane(txtSinopsis), BorderLayout.CENTER);
 		add(panelCentro, BorderLayout.CENTER);
-
 		// Abajo: Botones simples para pasar de película o cerrar
 		JPanel panelAbajo = new JPanel(new FlowLayout());
 		JButton btnAnterior = new JButton("Anterior");
 		JButton btnSiguiente = new JButton("Siguiente");
 		JButton btnCerrar = new JButton("Cerrar");
-
 		btnAnterior.addActionListener(e -> {
 			indice--;
 			if (indice < 0) {
@@ -127,7 +109,6 @@ public class VentanaCine extends JFrame {
 			}
 			cargarPelicula();
 		});
-
 		btnSiguiente.addActionListener(e -> {
 			indice++;
 			if (indice >= titulos.length) {
@@ -135,17 +116,13 @@ public class VentanaCine extends JFrame {
 			}
 			cargarPelicula();
 		});
-
 		btnCerrar.addActionListener(e -> dispose());
-
 		panelAbajo.add(btnAnterior);
 		panelAbajo.add(btnSiguiente);
 		panelAbajo.add(btnCerrar);
 		add(panelAbajo, BorderLayout.SOUTH);
-
 		cargarPelicula();
 	}
-
 	private void cargarPelicula() {
 		Titulo.setText(titulos[indice]);
 		Director.setText("Director: " + directores[indice]);
@@ -153,7 +130,6 @@ public class VentanaCine extends JFrame {
 		Duracion.setText("Duración: " + duraciones[indice]);
 		Puntuacion.setText("Puntuación: " + puntuaciones[indice]);
 		txtSinopsis.setText("Sinopsis:\n" + sinopsis[indice]);
-
 		URL url = getClass().getResource(imagenes[indice]);
 		if (url != null) {
 			ImageIcon icono = new ImageIcon(url);
