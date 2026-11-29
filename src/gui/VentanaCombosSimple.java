@@ -21,11 +21,13 @@ public class VentanaCombosSimple extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        // --- CARGA DE ICONOS ---
-        ImageIcon foto = cargarIcono("src/gui/palomitas+bebida+merch.png", 60, 60);
-        ImageIcon foto2 = cargarIcono("src/gui/palomitas+bebida+regalo.png", 60, 60);
-        ImageIcon foto3 = cargarIcono("src/gui/palomitas+bebida+snack.png", 60, 60);
-        ImageIcon foto4 = cargarIcono("src/gui/cine.png", 20, 20);
+     
+    
+     // --- CARGA DE ICONOS ---
+        ImageIcon foto = cargarIcono("/resource/palomitas+bebida+merch.png", 60, 60);
+        ImageIcon foto2 = cargarIcono("/resource/palomitas+bebida+regalo.png", 60, 60);
+        ImageIcon foto3 = cargarIcono("/resource/palomitas+bebida+snack.png", 60, 60);
+        ImageIcon foto4 = cargarIcono("/resource/cine.png", 20, 20);
 
        
         // 1.TOP
