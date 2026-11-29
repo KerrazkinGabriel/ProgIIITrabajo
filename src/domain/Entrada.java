@@ -59,7 +59,7 @@ public class Entrada {
 
 		}
 		return "Entrada[ tipo: " + tipo + ", usuario: " + quien + ", fecha: " + fecha + ", precio final: "
-				+String.format("%2.f", getPrecioFinal()) + "€" + "]";
+				+String.format("%.2f", getPrecioFinal()) + "€" + "]";
 	}
 
 	// Método precio base de las entradas
@@ -96,7 +96,7 @@ public class Entrada {
 	public double getPrecioFinal() {
 		double precio = getPrecioBase();
 
-		precio = precio * (1 - descuentoReg);
+		precio = precio * (1 - getDescuentoUsuario());
 
 		if (isDiaEspectador()) {
 			precio = precio * (1 - descuentoDiaEspectador);
