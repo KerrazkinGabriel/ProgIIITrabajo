@@ -1,5 +1,8 @@
 package gui;
 import javax.swing.*;
+
+import domain.Producto;
+
 import java.awt.*;
 import java.net.URL;
 import java.util.ArrayList;

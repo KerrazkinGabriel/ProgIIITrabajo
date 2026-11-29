@@ -1,6 +1,9 @@
 package gui;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+
+import domain.Producto;
+
 import java.awt.*;
 import java.util.List;
 
