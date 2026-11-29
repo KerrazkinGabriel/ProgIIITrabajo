@@ -16,6 +16,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
 
 import domain.GestorUsuario;
 import domain.Usuario;
@@ -36,6 +37,11 @@ public class VentanaLogin extends JFrame {
 	private JButton registro = new JButton("Regístrate");
 
 	private JLabel errorCon = new JLabel("", JLabel.CENTER);
+
+	// bloqueo tras varios intentos de el contraseña
+	private static final int max_intentos = 3; // static = no cambian nunca;
+	private static final int segundos_bloqueos = 10;
+	private int intentosFallos = 0;
 
 	public VentanaLogin(GestorUsuario gestor) {
 		this.gestor = gestor;
@@ -143,8 +149,10 @@ public class VentanaLogin extends JFrame {
 				} else if (gestor.existeEmail(correo)) {
 					errorCon.setText("Error esa no es la contraseña. ¿Quieres recuperarla?");
 					contrasenha.setText("");
+					registrarFallo();
 				} else {
 					errorCon.setText("No existe ninguna cuenta con ese correo");
+					registrarFallo();
 				}
 			}
 		});
@@ -155,6 +163,50 @@ public class VentanaLogin extends JFrame {
 			new VentanaRegistro(gestor).setVisible(true);
 		});
 
+	}
+
+	// hilo fallos;
+	private void registrarFallo() {
+		intentosFallos++;
+		if (intentosFallos >= max_intentos) {
+			bloquearLogin();
+		}
+	}
+
+	private void bloquearLogin() {
+		entrar.setEnabled(false);
+
+		Thread hilo = new Thread(() -> {
+			for (int s = segundos_bloqueos; s > 0; s--) {
+
+				if (!isDisplayable()) { // se cierra la ventana, el hilo para
+					return;
+				}
+
+				final int restantes = s;
+
+				SwingUtilities.invokeLater(() -> {
+					entrar.setText("Entrar (" + restantes + "seg)");
+					errorCon.setText("Has sobrepasado los intentos permitidos. Espere " + restantes
+							+ " seg para volver a intentarlo");
+				});
+
+				try {
+					Thread.sleep(1000); // esperamos 1 segundo
+				} catch (InterruptedException e) {
+					// TODO: handle exception
+				}
+			}
+
+			// Se acaba el tiempo de espera
+			SwingUtilities.invokeLater(() -> {
+				entrar.setEnabled(true);
+				entrar.setText("Entrar");
+				errorCon.setText("");
+				intentosFallos = 0;
+			});
+		});
+		hilo.start();
 	}
 
 	private void recuperarContrasenha() {
