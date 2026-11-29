@@ -4,8 +4,8 @@ public class Director extends Persona {
 	
 	private static int contadorDir = 0;
 	
-	protected String codigoDir;
-	protected String pais;
+	public String codigoDir;
+	public String pais;
 	
 	public Director(String codigoDir, String nombre, String apellidos, String pais) {
 		super(nombre,apellidos);

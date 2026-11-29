@@ -6,7 +6,10 @@ import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.time.LocalDate;
+import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -21,22 +24,26 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import domain.Actor;
+import domain.Asiento;
 import domain.Director;
 import domain.Pelicula;
 import domain.Pelicula.Genero;
+import domain.Sala;
 
 public class VentanaPelicula extends JFrame {
 	
 	private static final long serialVersionUID = 1L;
 	private Pelicula pelicula;
+	private Sala sala;
 	
 	private static final Color  ColorFondo =  Color.WHITE;
 	private static final Color ColorTitulo = Color.BLACK;
 	private static final Color ColorTexto = Color.GRAY;
 	private static final Color ColorBoton = Color.darkGray;
 	
-	public VentanaPelicula(Pelicula pelicula, String rutaPoster) {
+	public VentanaPelicula(Pelicula pelicula, Sala sala,String rutaPoster) {
 		this.pelicula = pelicula;
+		this.sala = sala;
 		
 		setTitle("Cartelera - "+ pelicula.getNombrePeli());
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -89,9 +96,16 @@ public class VentanaPelicula extends JFrame {
         botonComprar.setFont(new Font("SansSerif", Font.BOLD, 14));
         botonComprar.setCursor(new Cursor(Cursor.HAND_CURSOR));
         
-        //funcionamiendo boton (a implementar)
-        
-        
+        //funcionamiendo boton 
+        botonComprar.addActionListener(new ActionListener() {
+			
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				// TODO Auto-generated method stub
+				VentanaAsientos ventanaAsientos = new VentanaAsientos(sala);
+				ventanaAsientos.setVisible(true);
+			}
+        });
         
         panelIzq.add(peliPoster);
         panelIzq.add(Box.createRigidArea(new Dimension(0, 15)));
@@ -263,4 +277,6 @@ public class VentanaPelicula extends JFrame {
         
 		return panelDch;
 	}
+
 }
+
