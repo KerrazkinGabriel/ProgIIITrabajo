@@ -19,6 +19,8 @@ import java.awt.RenderingHints;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -37,6 +39,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
 import bd.GestorBD;
+import domain.Asiento;
 import domain.GestorCines;
 import domain.GestorUsuario;
 import domain.Pelicula;
@@ -60,11 +63,13 @@ public class VentanaPrincipal extends JFrame {
 		Pelicula pelicula;
 		String rutaImagen;
 		String[] horarios;
+		Sala sala;
 
-		PeliculaItem(Pelicula pelicula, String rutaImagen, String[] horarios) {
+		PeliculaItem(Pelicula pelicula, String rutaImagen, String[] horarios, Sala sala) {
 			this.pelicula = pelicula;
 			this.rutaImagen = rutaImagen;
 			this.horarios = horarios;
+			this.sala = sala;
 		}
 	}
 
@@ -263,8 +268,11 @@ public class VentanaPrincipal extends JFrame {
 		refrescarCartelera();
 		setVisible(true);
 	}
-
+	
+	
 	private void inicializarDatosCartelera() {
+		
+		
 		cartelera = new ArrayList<>();
 		String[][] sesionesPorDefecto = {
 			{ "16:00", "19:30", "22:30" },
@@ -281,7 +289,19 @@ public class VentanaPrincipal extends JFrame {
 				Pelicula p = peliculasBD.get(i);
 				String rutaPoster = obtenerRutaPoster(p);
 				String[] horarios = sesionesPorDefecto[i % sesionesPorDefecto.length];
-				cartelera.add(new PeliculaItem(p, rutaPoster, horarios));
+
+				List<Asiento> listaAsientos = Asiento.crearAsientosCine();
+				listaAsientos.get(12).setOcupado(true);
+				listaAsientos.get(34).setOcupado(true);
+
+				Sala salaPeli = new Sala(
+					(i % 5) + 1,
+					Sala.TipoSala.Estandar,
+					new HashMap<>(),
+					listaAsientos
+				);
+
+				cartelera.add(new PeliculaItem(p, rutaPoster, horarios, salaPeli));
 			}
 		} catch (SQLException e) {
 			JOptionPane.showMessageDialog(
@@ -397,8 +417,7 @@ public class VentanaPrincipal extends JFrame {
 			BorderFactory.createLineBorder(Color.DARK_GRAY, 1),
 			BorderFactory.createEmptyBorder(4, 12, 4, 12)
 		));
-		btnTitulo.addActionListener(e -> abrirSeleccionAsientos(p.getNombrePeli(), cine, dia));
-
+		btnTitulo.addActionListener(e -> abrirSeleccionAsientos(p.getNombrePeli(), cine, dia, item.sala));
 		JButton btnFicha = new JButton("Ficha técnica");
 		btnFicha.setFont(new Font("Segoe UI", Font.PLAIN, 11));
 		btnFicha.setBackground(new Color(237, 242, 255));
@@ -406,11 +425,10 @@ public class VentanaPrincipal extends JFrame {
 		btnFicha.setFocusPainted(false);
 		btnFicha.setCursor(new Cursor(Cursor.HAND_CURSOR));
 		btnFicha.addActionListener(e -> {
-			VentanaPelicula vp = new VentanaPelicula(p, new Sala(), item.rutaImagen);
+			VentanaPelicula vp = new VentanaPelicula(p, item.sala, item.rutaImagen);
 			vp.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 			vp.setVisible(true);
 		});
-
 		String infoMeta = "★ " + p.getRating() + "/5  |  " + p.getGenero();
 		if (p.getGeneroSecundario() != null) {
 			infoMeta += " / " + p.getGeneroSecundario();
@@ -449,7 +467,7 @@ public class VentanaPrincipal extends JFrame {
 				BorderFactory.createLineBorder(Color.DARK_GRAY, 1),
 				BorderFactory.createEmptyBorder(4, 12, 4, 12)
 			));
-			btnHora.addActionListener(e -> abrirSeleccionAsientos(p.getNombrePeli() + " [" + hora + "]", cine, dia));
+			btnHora.addActionListener(e -> abrirSeleccionAsientos(p.getNombrePeli() + " [" + hora + "]", cine, dia, item.sala));
 			panelBotonesHora.add(btnHora);
 		}
 		panelInfo.add(panelBotonesHora, gbc);
@@ -458,9 +476,8 @@ public class VentanaPrincipal extends JFrame {
 		return fila;
 	}
 
-	private void abrirSeleccionAsientos(String titulo, String cine, String dia) {
+	private void abrirSeleccionAsientos(String titulo, String cine, String dia, Sala salaSesion) {
 		try {
-			Sala salaSesion = new Sala();
 			VentanaAsientos va = new VentanaAsientos(salaSesion);
 			va.setTitle("Asientos - " + titulo + " (" + cine + " | " + dia + ")");
 			va.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
