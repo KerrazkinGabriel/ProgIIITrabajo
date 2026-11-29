@@ -113,7 +113,6 @@ public class VentanaCine extends JFrame {
 		JPanel panelAbajo = new JPanel(new FlowLayout());
 		JButton btnAnterior = new JButton("Anterior");
 		JButton btnSiguiente = new JButton("Siguiente");
-		JButton btnVerFicha = new JButton("Abrir Ficha y Comprar");
 		JButton btnCerrar = new JButton("Cerrar");
 
 		btnAnterior.addActionListener(e -> {
@@ -130,20 +129,10 @@ public class VentanaCine extends JFrame {
 			}
 		});
 
-		btnVerFicha.addActionListener(e -> {
-			if (!peliculas.isEmpty()) {
-				Pelicula actual = peliculas.get(indice);
-				VentanaPelicula vp = new VentanaPelicula(actual, new Sala(), VentanaPrincipal.obtenerRutaPoster(actual));
-				vp.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-				vp.setVisible(true);
-			}
-		});
-
 		btnCerrar.addActionListener(e -> dispose());
 
 		panelAbajo.add(btnAnterior);
 		panelAbajo.add(btnSiguiente);
-		panelAbajo.add(btnVerFicha);
 		panelAbajo.add(btnCerrar);
 		add(panelAbajo, BorderLayout.SOUTH);
 
