@@ -43,8 +43,9 @@ public class VentanaPrincipal extends JFrame {
 
 	// Componentes principales según el boceto
 	private JComboBox<String> comboCines;
-	private JSlider sliderHorarios;
-	private JLabel lblHoraSeleccionada;
+	private JSlider sliderHoraInicio;
+	private JSlider sliderHoraFin;
+	private JLabel lblRangoHorario;
 	private JComboBox<String> comboDia;
 	private JPanel panelListaPeliculas;
 
@@ -83,7 +84,6 @@ public class VentanaPrincipal extends JFrame {
 		inicializarDatosCartelera();
 		
 		// Barra Superior
-
 		JPanel panelSuperior = new JPanel(new BorderLayout());
 		panelSuperior.setBackground(Color.WHITE);
 		panelSuperior.setBorder(BorderFactory.createCompoundBorder(
@@ -167,8 +167,7 @@ public class VentanaPrincipal extends JFrame {
 		contenedorNorte.add(panelSuperior, BorderLayout.CENTER);
 		add(contenedorNorte, BorderLayout.NORTH);
 
-		//zona pelicula
-		
+		// zona pelicula
 		panelListaPeliculas = new JPanel();
 		panelListaPeliculas.setLayout(new BoxLayout(panelListaPeliculas, BoxLayout.Y_AXIS));
 		panelListaPeliculas.setBackground(Color.WHITE);
@@ -180,8 +179,7 @@ public class VentanaPrincipal extends JFrame {
 		scrollPeliculas.getViewport().setBackground(Color.WHITE);
 		add(scrollPeliculas, BorderLayout.CENTER);
 
-		//filtros
-		
+		// filtros
 		JPanel panelDerecho = new JPanel();
 		panelDerecho.setLayout(new BoxLayout(panelDerecho, BoxLayout.Y_AXIS));
 		panelDerecho.setBackground(Color.WHITE);
@@ -190,7 +188,7 @@ public class VentanaPrincipal extends JFrame {
 		
 		JPanel cajaHorarios = new JPanel(new BorderLayout(8, 10));
 		cajaHorarios.setBackground(Color.WHITE);
-		cajaHorarios.setMaximumSize(new Dimension(300, 115));
+		cajaHorarios.setMaximumSize(new Dimension(300, 195));
 		cajaHorarios.setBorder(BorderFactory.createCompoundBorder(
 			BorderFactory.createLineBorder(Color.DARK_GRAY, 1),
 			BorderFactory.createEmptyBorder(12, 15, 12, 15)
@@ -200,27 +198,72 @@ public class VentanaPrincipal extends JFrame {
 		cabeceraHorarios.setBackground(Color.WHITE);
 		JLabel lblTitHorarios = new JLabel("Horarios");
 		lblTitHorarios.setFont(new Font("Segoe UI", Font.BOLD, 14));
-		lblHoraSeleccionada = new JLabel("Desde: 11:00");
-		lblHoraSeleccionada.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-		lblHoraSeleccionada.setForeground(new Color(59, 91, 219));
+		lblRangoHorario = new JLabel("11:00 - 23:00");
+		lblRangoHorario.setFont(new Font("Segoe UI", Font.BOLD, 12));
+		lblRangoHorario.setForeground(new Color(59, 91, 219));
 		cabeceraHorarios.add(lblTitHorarios, BorderLayout.WEST);
-		cabeceraHorarios.add(lblHoraSeleccionada, BorderLayout.EAST);
+		cabeceraHorarios.add(lblRangoHorario, BorderLayout.EAST);
 
-		// Slider
-		sliderHorarios = new JSlider(11, 23, 11);
-		sliderHorarios.setBackground(Color.WHITE);
-		sliderHorarios.setMajorTickSpacing(3);
-		sliderHorarios.setMinorTickSpacing(1);
-		sliderHorarios.setPaintTicks(true);
-		sliderHorarios.setPaintLabels(true);
-		sliderHorarios.addChangeListener(e -> {
-			int hora = sliderHorarios.getValue();
-			lblHoraSeleccionada.setText(String.format("Desde: %02d:00", hora));
+		// Contenedor para las 2 barras (Desde y Hasta)
+		JPanel panelSliders = new JPanel();
+		panelSliders.setLayout(new BoxLayout(panelSliders, BoxLayout.Y_AXIS));
+		panelSliders.setBackground(Color.WHITE);
+
+		JLabel lblDesde = new JLabel("Desde:");
+		lblDesde.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+		lblDesde.setAlignmentX(LEFT_ALIGNMENT);
+
+		sliderHoraInicio = new JSlider(11, 23, 11);
+		sliderHoraInicio.setBackground(Color.WHITE);
+		sliderHoraInicio.setMajorTickSpacing(3);
+		sliderHoraInicio.setMinorTickSpacing(1);
+		sliderHoraInicio.setPaintTicks(true);
+		sliderHoraInicio.setPaintLabels(true);
+		sliderHoraInicio.setAlignmentX(LEFT_ALIGNMENT);
+
+		JLabel lblHasta = new JLabel("Hasta:");
+		lblHasta.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+		lblHasta.setAlignmentX(LEFT_ALIGNMENT);
+
+		sliderHoraFin = new JSlider(11, 23, 23);
+		sliderHoraFin.setBackground(Color.WHITE);
+		sliderHoraFin.setMajorTickSpacing(3);
+		sliderHoraFin.setMinorTickSpacing(1);
+		sliderHoraFin.setPaintTicks(true);
+		sliderHoraFin.setPaintLabels(true);
+		sliderHoraFin.setAlignmentX(LEFT_ALIGNMENT);
+
+		// Eventos sincronizados para evitar que Desde > Hasta
+		sliderHoraInicio.addChangeListener(e -> {
+			int inicio = sliderHoraInicio.getValue();
+			int fin = sliderHoraFin.getValue();
+			if (inicio > fin) {
+				sliderHoraFin.setValue(inicio);
+				fin = inicio;
+			}
+			lblRangoHorario.setText(String.format("%02d:00 - %02d:00", inicio, fin));
 			refrescarCartelera();
 		});
 
+		sliderHoraFin.addChangeListener(e -> {
+			int inicio = sliderHoraInicio.getValue();
+			int fin = sliderHoraFin.getValue();
+			if (fin < inicio) {
+				sliderHoraInicio.setValue(fin);
+				inicio = fin;
+			}
+			lblRangoHorario.setText(String.format("%02d:00 - %02d:00", inicio, fin));
+			refrescarCartelera();
+		});
+
+		panelSliders.add(lblDesde);
+		panelSliders.add(sliderHoraInicio);
+		panelSliders.add(Box.createRigidArea(new Dimension(0, 8)));
+		panelSliders.add(lblHasta);
+		panelSliders.add(sliderHoraFin);
+
 		cajaHorarios.add(cabeceraHorarios, BorderLayout.NORTH);
-		cajaHorarios.add(sliderHorarios, BorderLayout.CENTER);
+		cajaHorarios.add(panelSliders, BorderLayout.CENTER);
 
 		JPanel cajaDia = new JPanel(new BorderLayout(8, 10));
 		cajaDia.setBackground(Color.WHITE);
@@ -291,16 +334,17 @@ public class VentanaPrincipal extends JFrame {
 	private void refrescarCartelera() {
 		panelListaPeliculas.removeAll();
 
-		int horaMinima = sliderHorarios.getValue();
+		int horaMinima = sliderHoraInicio.getValue();
+		int horaMaxima = sliderHoraFin.getValue();
 		String cineSeleccionado = (String) comboCines.getSelectedItem();
 		String diaSeleccionado = (String) comboDia.getSelectedItem();
 
 		for (PeliculaItem peli : cartelera) {
-			// Filtrar sesiones según la hora
+			// Filtrar sesiones dentro del margen [horaMinima, horaMaxima]
 			List<String> sesionesValidas = new ArrayList<>();
 			for (String h : peli.horarios) {
 				int horaSesion = Integer.parseInt(h.split(":")[0]);
-				if (horaSesion >= horaMinima) {
+				if (horaSesion >= horaMinima && horaSesion <= horaMaxima) {
 					sesionesValidas.add(h);
 				}
 			}
@@ -350,7 +394,6 @@ public class VentanaPrincipal extends JFrame {
 		gbc.gridy = 0;
 		gbc.insets = new Insets(0, 0, 4, 0);
 		JButton btnTitulo = new JButton(peli.titulo);
-		btnTitulo.setFont(new Font("Segoe UI", Font.BOLD, 18));
 		btnTitulo.setFont(new Font("Segoe UI", Font.BOLD, 12));
 		btnTitulo.setBackground(Color.WHITE);
 		btnTitulo.setFocusPainted(false);
@@ -358,7 +401,7 @@ public class VentanaPrincipal extends JFrame {
 		btnTitulo.setBorder(BorderFactory.createCompoundBorder(
 			BorderFactory.createLineBorder(Color.DARK_GRAY, 1),
 			BorderFactory.createEmptyBorder(4, 12, 4, 12)
-			));
+		));
 		
 		btnTitulo.addActionListener(e -> abrirSeleccionAsientos(peli.titulo, cine, dia));
 		panelInfo.add(btnTitulo, gbc);
@@ -395,11 +438,10 @@ public class VentanaPrincipal extends JFrame {
 		fila.add(panelInfo, BorderLayout.CENTER);
 		return fila;
 	}
+
 	//codigo asistido por gemini para tener ejemplos
 	private void abrirSeleccionAsientos(String titulo, String cine, String dia) {
 		try {
-			// Nota: En tu VentanaAsientos actual, 'sala' debe pasarse inicializada
-			// para evitar NullPointerException en el atributo de instancia.
 			Sala salaSesion = new Sala(); 
 			VentanaAsientos va = new VentanaAsientos(salaSesion);
 			va.setTitle("Asientos - " + titulo + " (" + cine + " | " + dia +  ")");
