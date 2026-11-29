@@ -89,11 +89,10 @@ public class Asiento {
 	        List<Asiento> asientos = new ArrayList<>();
 	        
 	        for (int fila = 1; fila <= 8; fila++) {
-	        	TipoAsiento clase = (fila <= 2) ? TipoAsiento.VIP : TipoAsiento.NORMAL;
+	        	TipoAsiento clase = (fila == 4 || fila == 5) ? TipoAsiento.VIP : TipoAsiento.NORMAL;
 	            
 	            for (int columna = 1; columna <= 10; columna++) {
-	                boolean discapacitados = (fila == 1 && (columna == 1 || columna == 2))||(fila == 8 && (columna == 1 || columna == 2));
-	                
+	            	boolean discapacitados = (fila == 1 && columna >= 4 && columna <= 7);	                
 	                asientos.add(new Asiento(fila, columna, false, clase, discapacitados));
 	            }
 	        }

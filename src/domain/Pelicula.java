@@ -5,7 +5,7 @@ import java.time.LocalDate;
 public class Pelicula {
 	
 	public enum Genero {
-		ACCION, COMEDIA, TERROR, CIENCIA_FICCION, FANTASIA, ROMANCE, DRAMA, SUSPENSO,AVENTURA;
+		ACCION, COMEDIA, TERROR, CIENCIA_FICCION, FANTASIA, ROMANCE, DRAMA, SUSPENSO, AVENTURA;
 	}
 	
 	private int codigoPeli;
