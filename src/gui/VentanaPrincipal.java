@@ -299,28 +299,20 @@ public class VentanaPrincipal extends JFrame {
 		}
 	}
 	
-	//generado con gemini
 	public static String obtenerRutaPoster(Pelicula p) {
-		if (p == null) return "";
-		switch (p.getCodigoPeli()) {
-			case 1: return "/resource/inception.png";
-			case 2: return "/resource/oppenheimer.png";
-			case 3: return "/resource/dune2.png";
-			case 4: return "/resource/parasitos.png";
-			case 5: return "/resource/pulpfiction.png";
-			case 6: return "/resource/caballero_oscuro.png";
-			case 7: return "/resource/lobo_wall_street.png";
-			case 8: return "/resource/gladiator.png";
-			case 9: return "/resource/laberinto_fauno.png";
-			case 10: return "/resource/chihiro.png";
-			case 11: return "/resource/barbie.png";
-			case 12: return "/resource/club_lucha.png";
-			case 13: return "/resource/soldado_ryan.png";
-			case 14: return "/resource/lotr.png";
-			case 15: return "/resource/hollywood.png";
-			default: return "";
+		String[] posiblesRutas = {
+			"/resource/Peli" + p.getCodigoPeli() + ".png",
+			"/resource/" + p.getCodigoPeli() + ".png",
+			"/resource/Peli" + p.getCodigoPeli() + ".jpg"
+		};
+		for (String ruta : posiblesRutas) {
+			if (VentanaPrincipal.class.getResource(ruta) != null) {
+				return ruta;
+			}
 		}
+		return null;
 	}
+	
 
 	private void refrescarCartelera() {
 		panelListaPeliculas.removeAll();
