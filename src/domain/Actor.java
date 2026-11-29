@@ -10,7 +10,7 @@ public class Actor extends Persona {
 	
 	public Actor(String codigoAct, String nombre, String apellidos) {
 		super(nombre, apellidos);
-		this.codigoAct = generarCodigo();
+		this.codigoAct = (codigoAct != null && !codigoAct.isEmpty()) ? codigoAct : generarCodigo();
 	}
 
 	public String getCodigoAct() {

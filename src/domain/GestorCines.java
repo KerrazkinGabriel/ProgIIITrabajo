@@ -17,7 +17,7 @@ public class GestorCines {
 		cines.add(new Cine("Cine Kursaal", "Donosti", "Paseo de Zurriola 1",
 				"Premium -20%"));
 		cines.add(new Cine("Cine Florida", "Vitoria", "Calle Florida 15",
-				"Domigos, palomitas pequeñas gratis"));
+				"Domingos, palomitas pequeñas gratis"));
 	}
 
 	public ArrayList<Cine> getCines() {
