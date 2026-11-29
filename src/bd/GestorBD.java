@@ -20,7 +20,7 @@ public class GestorBD {
 	private Connection conn;
 	
 	public void conectar() throws SQLException { // hacemos esto en vez de un try/catch 
-			conn = DriverManager.getConnection("jdbc:sqlite:resources/db/peliculas.sqlite");
+		conn = DriverManager.getConnection("jdbc:sqlite:src/bd/peliculas.sqlite");
 
 	}
 		

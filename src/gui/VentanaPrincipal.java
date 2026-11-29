@@ -17,6 +17,7 @@ import java.awt.Insets;
 import java.awt.Point;
 import java.awt.RenderingHints;
 import java.net.URL;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -35,35 +36,33 @@ import javax.swing.JSlider;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
+import bd.GestorBD;
 import domain.GestorCines;
 import domain.GestorUsuario;
+import domain.Pelicula;
 import domain.Sala;
 
 public class VentanaPrincipal extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 
-	// Gestores de dominio compartidos
 	private GestorUsuario gestorUsuario;
 	private GestorCines gestorCines;
+	private GestorBD gestorBD;
 
-	// Componentes principales según el boceto
 	private JComboBox<String> comboCines;
 	private JSlider sliderHorarios;
 	private JLabel lblHoraSeleccionada;
 	private JComboBox<String> comboDia;
 	private JPanel panelListaPeliculas;
 
-	// Modelo interno para pintar cada fila de película del boceto
 	private static class PeliculaItem {
-		String titulo;
-		String sinopsis;
+		Pelicula pelicula;
 		String rutaImagen;
 		String[] horarios;
 
-		PeliculaItem(String titulo, String sinopsis, String rutaImagen, String[] horarios) {
-			this.titulo = titulo;
-			this.sinopsis = sinopsis;
+		PeliculaItem(Pelicula pelicula, String rutaImagen, String[] horarios) {
+			this.pelicula = pelicula;
 			this.rutaImagen = rutaImagen;
 			this.horarios = horarios;
 		}
@@ -78,6 +77,7 @@ public class VentanaPrincipal extends JFrame {
 	public VentanaPrincipal(GestorUsuario gestorUsuario, GestorCines gestorCines) {
 		this.gestorUsuario = gestorUsuario;
 		this.gestorCines = gestorCines;
+		this.gestorBD = new GestorBD();
 
 		setTitle("CineDeusto - Cartelera Principal");
 		setSize(1100, 760);
@@ -115,7 +115,7 @@ public class VentanaPrincipal extends JFrame {
 		panelCines.add(comboCines);
 		panelCines.add(btnVerCines);
 
-		// Botón Películas -> Abre VentanaCine (carrusel de pósters)
+		// Botón Películas -> Abre VentanaCine
 		JButton btnPeliculas = crearBotonBarra("Películas");
 		btnPeliculas.addActionListener(e -> new VentanaCine().setVisible(true));
 
@@ -131,7 +131,7 @@ public class VentanaPrincipal extends JFrame {
 			vcs.setVisible(true);
 		});
 
-		// Botón Mapa -> Abre VentanaMapaCines con la imagen del mapa
+		// Botón Mapa -> Abre VentanaMapaCines
 		JButton btnMapa = crearBotonBarra("Mapa");
 		btnMapa.setToolTipText("Ver mapa de cines y centros comerciales");
 		btnMapa.addActionListener(e -> new VentanaMapaCines().setVisible(true));
@@ -142,7 +142,7 @@ public class VentanaPrincipal extends JFrame {
 		panelNavIzquierda.add(btnComboPeli);
 		panelNavIzquierda.add(btnMapa);
 
-		// Bloque arriba drcha
+		// Bloque arriba derecha
 		JPanel panelNavDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 5));
 		panelNavDerecha.setBackground(Color.WHITE);
 		panelNavDerecha.setBorder(BorderFactory.createMatteBorder(0, 1, 0, 0, Color.LIGHT_GRAY));
@@ -171,14 +171,13 @@ public class VentanaPrincipal extends JFrame {
 		panelSuperior.add(panelNavIzquierda, BorderLayout.CENTER);
 		panelSuperior.add(panelNavDerecha, BorderLayout.EAST);
 
-		// Margen exterior alrededor de la barra superior
 		JPanel contenedorNorte = new JPanel(new BorderLayout());
 		contenedorNorte.setBackground(Color.WHITE);
 		contenedorNorte.setBorder(BorderFactory.createEmptyBorder(15, 20, 5, 20));
 		contenedorNorte.add(panelSuperior, BorderLayout.CENTER);
 		add(contenedorNorte, BorderLayout.NORTH);
 
-		// zona pelicula
+		// Zona películas
 		panelListaPeliculas = new JPanel();
 		panelListaPeliculas.setLayout(new BoxLayout(panelListaPeliculas, BoxLayout.Y_AXIS));
 		panelListaPeliculas.setBackground(Color.WHITE);
@@ -190,7 +189,7 @@ public class VentanaPrincipal extends JFrame {
 		scrollPeliculas.getViewport().setBackground(Color.WHITE);
 		add(scrollPeliculas, BorderLayout.CENTER);
 
-		// filtros
+		// Filtros laterales
 		JPanel panelDerecho = new JPanel();
 		panelDerecho.setLayout(new BoxLayout(panelDerecho, BoxLayout.Y_AXIS));
 		panelDerecho.setBackground(Color.WHITE);
@@ -215,7 +214,6 @@ public class VentanaPrincipal extends JFrame {
 		cabeceraHorarios.add(lblTitHorarios, BorderLayout.WEST);
 		cabeceraHorarios.add(lblHoraSeleccionada, BorderLayout.EAST);
 
-		// Slider
 		sliderHorarios = new JSlider(11, 23, 11);
 		sliderHorarios.setBackground(Color.WHITE);
 		sliderHorarios.setMajorTickSpacing(3);
@@ -262,85 +260,122 @@ public class VentanaPrincipal extends JFrame {
 
 		add(panelDerecho, BorderLayout.EAST);
 
-		// Pintamos pelis
 		refrescarCartelera();
 		setVisible(true);
 	}
 
-	// aqui poner con la bdd
-	// ejemplos generados con gemini
 	private void inicializarDatosCartelera() {
 		cartelera = new ArrayList<>();
-		cartelera.add(new PeliculaItem(
-			"Digger",
-			"Sinopsis: Un thriller subterráneo lleno de tensión e intriga.",
-			"/resource/dune3.png",
-			new String[] { "20:00", "23:00" }
-		));
-		cartelera.add(new PeliculaItem(
-			"La Bola Negra",
-			"Sinopsis: Misterio y drama en una historia inesperada.",
-			"/resource/laBolaNegra.png",
-			new String[] { "16:00" }
-		));
-		cartelera.add(new PeliculaItem(
-			"Resident Evil",
-			"Sinopsis: Supervivencia extrema frente a una amenaza biológica.",
-			"/resource/clayface.png",
-			new String[] { "15:00", "17:00", "20:00" }
-		));
-		cartelera.add(new PeliculaItem(
-			"Insidious",
-			"Sinopsis: Terror sobrenatural más allá del mundo de los vivos.",
-			"/resource/sentidoYSensibilidad.png",
-			new String[] { "21:30" }
-		));
+		String[][] sesionesPorDefecto = {
+			{ "16:00", "19:30", "22:30" },
+			{ "17:00", "20:15" },
+			{ "15:30", "18:30", "21:30" },
+			{ "18:00", "21:00", "23:15" }
+		};
+
+		try {
+			gestorBD.conectar();
+			List<Pelicula> peliculasBD = gestorBD.obtenerPelis();
+
+			for (int i = 0; i < peliculasBD.size(); i++) {
+				Pelicula p = peliculasBD.get(i);
+				String rutaPoster = obtenerRutaPoster(p);
+				String[] horarios = sesionesPorDefecto[i % sesionesPorDefecto.length];
+				cartelera.add(new PeliculaItem(p, rutaPoster, horarios));
+			}
+		} catch (SQLException e) {
+			JOptionPane.showMessageDialog(
+				this,
+				"Error al cargar las películas desde resources/db/peliculas.sqlite:\n" + e.getMessage(),
+				"Error de Base de Datos",
+				JOptionPane.ERROR_MESSAGE
+			);
+			e.printStackTrace();
+		} finally {
+			try {
+				gestorBD.desconectar();
+			} catch (Exception ignored) {
+			}
+		}
+	}
+	
+	//generado con gemini
+	public static String obtenerRutaPoster(Pelicula p) {
+		if (p == null) return "";
+		switch (p.getCodigoPeli()) {
+			case 1: return "/resource/inception.png";
+			case 2: return "/resource/oppenheimer.png";
+			case 3: return "/resource/dune2.png";
+			case 4: return "/resource/parasitos.png";
+			case 5: return "/resource/pulpfiction.png";
+			case 6: return "/resource/caballero_oscuro.png";
+			case 7: return "/resource/lobo_wall_street.png";
+			case 8: return "/resource/gladiator.png";
+			case 9: return "/resource/laberinto_fauno.png";
+			case 10: return "/resource/chihiro.png";
+			case 11: return "/resource/barbie.png";
+			case 12: return "/resource/club_lucha.png";
+			case 13: return "/resource/soldado_ryan.png";
+			case 14: return "/resource/lotr.png";
+			case 15: return "/resource/hollywood.png";
+			default: return "";
+		}
 	}
 
 	private void refrescarCartelera() {
 		panelListaPeliculas.removeAll();
 
-		int horaMinima = sliderHorarios.getValue();
-		String cineSeleccionado = (String) comboCines.getSelectedItem();
-		String diaSeleccionado = (String) comboDia.getSelectedItem();
+		if (cartelera.isEmpty()) {
+			JLabel lblVacio = new JLabel("No se encontraron películas en resources/db/peliculas.sqlite.");
+			lblVacio.setFont(new Font("Segoe UI", Font.BOLD, 14));
+			lblVacio.setForeground(Color.RED);
+			panelListaPeliculas.add(lblVacio);
+		} else {
+			int horaMinima = sliderHorarios.getValue();
+			String cineSeleccionado = (String) comboCines.getSelectedItem();
+			String diaSeleccionado = (String) comboDia.getSelectedItem();
 
-		for (PeliculaItem peli : cartelera) {
-			// Filtrar sesiones según la hora
-			List<String> sesionesValidas = new ArrayList<>();
-			for (String h : peli.horarios) {
-				int horaSesion = Integer.parseInt(h.split(":")[0]);
-				if (horaSesion >= horaMinima) {
-					sesionesValidas.add(h);
+			for (PeliculaItem item : cartelera) {
+				List<String> sesionesValidas = new ArrayList<>();
+				for (String h : item.horarios) {
+					int horaSesion = Integer.parseInt(h.split(":")[0]);
+					if (horaSesion >= horaMinima) {
+						sesionesValidas.add(h);
+					}
 				}
-			}
-			if (sesionesValidas.isEmpty()) {
-				continue;
-			}
+				if (sesionesValidas.isEmpty()) {
+					continue;
+				}
 
-			panelListaPeliculas.add(crearFilaPelicula(peli, sesionesValidas, cineSeleccionado, diaSeleccionado));
-			panelListaPeliculas.add(Box.createRigidArea(new Dimension(0, 18)));
+				panelListaPeliculas.add(crearFilaPelicula(item, sesionesValidas, cineSeleccionado, diaSeleccionado));
+				panelListaPeliculas.add(Box.createRigidArea(new Dimension(0, 18)));
+			}
 		}
 
 		panelListaPeliculas.revalidate();
 		panelListaPeliculas.repaint();
 	}
 
-	private JPanel crearFilaPelicula(PeliculaItem peli, List<String> sesiones, String cine, String dia) {
+	private JPanel crearFilaPelicula(PeliculaItem item, List<String> sesiones, String cine, String dia) {
+		Pelicula p = item.pelicula;
+
 		JPanel fila = new JPanel(new BorderLayout(18, 0));
 		fila.setBackground(Color.WHITE);
-		fila.setMaximumSize(new Dimension(680, 125));
+		fila.setMaximumSize(new Dimension(700, 135));
 		fila.setAlignmentX(LEFT_ALIGNMENT);
 
 		// Imagen
-		JLabel lblImagen = new JLabel("Imagen", SwingConstants.CENTER);
-		lblImagen.setPreferredSize(new Dimension(110, 115));
+		JLabel lblImagen = new JLabel("<html><center>" + p.getNombrePeli() + "</center></html>", SwingConstants.CENTER);
+		lblImagen.setPreferredSize(new Dimension(110, 125));
 		lblImagen.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY, 1));
-		lblImagen.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+		lblImagen.setFont(new Font("Segoe UI", Font.BOLD, 11));
+		lblImagen.setOpaque(true);
+		lblImagen.setBackground(new Color(245, 247, 250));
 
-		URL urlImg = getClass().getResource(peli.rutaImagen);
+		URL urlImg = (item.rutaImagen != null && !item.rutaImagen.isEmpty()) ? getClass().getResource(item.rutaImagen) : null;
 		if (urlImg != null) {
 			ImageIcon icon = new ImageIcon(urlImg);
-			Image imgEscalada = icon.getImage().getScaledInstance(108, 113, Image.SCALE_SMOOTH);
+			Image imgEscalada = icon.getImage().getScaledInstance(108, 123, Image.SCALE_SMOOTH);
 			lblImagen.setIcon(new ImageIcon(imgEscalada));
 			lblImagen.setText("");
 		}
@@ -355,11 +390,14 @@ public class VentanaPrincipal extends JFrame {
 		gbc.fill = GridBagConstraints.HORIZONTAL;
 		gbc.weightx = 1.0;
 
-		// Titulo -> Abren VentanaAsientos 
+		// Tit + Ficha tec + Rating/Gene
 		gbc.gridy = 0;
 		gbc.insets = new Insets(0, 0, 4, 0);
-		JButton btnTitulo = new JButton(peli.titulo);
-		btnTitulo.setFont(new Font("Segoe UI", Font.BOLD, 12));
+		JPanel panelCabeceraPeli = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+		panelCabeceraPeli.setBackground(Color.WHITE);
+
+		JButton btnTitulo = new JButton(p.getNombrePeli());
+		btnTitulo.setFont(new Font("Segoe UI", Font.BOLD, 13));
 		btnTitulo.setBackground(Color.WHITE);
 		btnTitulo.setFocusPainted(false);
 		btnTitulo.setCursor(new Cursor(Cursor.HAND_CURSOR));
@@ -367,15 +405,39 @@ public class VentanaPrincipal extends JFrame {
 			BorderFactory.createLineBorder(Color.DARK_GRAY, 1),
 			BorderFactory.createEmptyBorder(4, 12, 4, 12)
 		));
+		btnTitulo.addActionListener(e -> abrirSeleccionAsientos(p.getNombrePeli(), cine, dia));
 
-		btnTitulo.addActionListener(e -> abrirSeleccionAsientos(peli.titulo, cine, dia));
-		panelInfo.add(btnTitulo, gbc);
+		JButton btnFicha = new JButton("Ficha técnica");
+		btnFicha.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+		btnFicha.setBackground(new Color(237, 242, 255));
+		btnFicha.setForeground(new Color(59, 91, 219));
+		btnFicha.setFocusPainted(false);
+		btnFicha.setCursor(new Cursor(Cursor.HAND_CURSOR));
+		btnFicha.addActionListener(e -> {
+			VentanaPelicula vp = new VentanaPelicula(p, new Sala(), item.rutaImagen);
+			vp.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+			vp.setVisible(true);
+		});
 
-		// Sinopsis
+		String infoMeta = "★ " + p.getRating() + "/5  |  " + p.getGenero();
+		if (p.getGeneroSecundario() != null) {
+			infoMeta += " / " + p.getGeneroSecundario();
+		}
+		JLabel lblMeta = new JLabel(infoMeta);
+		lblMeta.setFont(new Font("Segoe UI", Font.BOLD, 11));
+		lblMeta.setForeground(new Color(90, 90, 90));
+
+		panelCabeceraPeli.add(btnTitulo);
+		panelCabeceraPeli.add(btnFicha);
+		panelCabeceraPeli.add(lblMeta);
+		panelInfo.add(panelCabeceraPeli, gbc);
+
+		// Sinopsis + Director
 		gbc.gridy = 1;
-		gbc.insets = new Insets(0, 0, 10, 0);
-		JLabel lblSinopsis = new JLabel(peli.sinopsis);
-		lblSinopsis.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+		gbc.insets = new Insets(0, 0, 8, 0);
+		String dirTexto = (p.getDirector() != null) ? "Dir: " + p.getDirector().getNombre() + " " + p.getDirector().getApellidos() + " — " : "";
+		JLabel lblSinopsis = new JLabel("<html><body style='width:460px'>" + dirTexto + p.getSinopsis() + "</body></html>");
+		lblSinopsis.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		lblSinopsis.setForeground(Color.DARK_GRAY);
 		panelInfo.add(lblSinopsis, gbc);
 
@@ -395,7 +457,7 @@ public class VentanaPrincipal extends JFrame {
 				BorderFactory.createLineBorder(Color.DARK_GRAY, 1),
 				BorderFactory.createEmptyBorder(4, 12, 4, 12)
 			));
-
+			btnHora.addActionListener(e -> abrirSeleccionAsientos(p.getNombrePeli() + " [" + hora + "]", cine, dia));
 			panelBotonesHora.add(btnHora);
 		}
 		panelInfo.add(panelBotonesHora, gbc);
@@ -414,8 +476,7 @@ public class VentanaPrincipal extends JFrame {
 		} catch (Exception ex) {
 			JOptionPane.showMessageDialog(
 				this,
-				"Sesión seleccionada:\nPelícula: " + titulo + "\nCine: " + cine + "\nDía: " + dia +
-				"\n\n(Asegúrate de que Sala() inicializa su lista de asientos antes de abrir VentanaAsientos)",
+				"Sesión seleccionada:\nPelícula: " + titulo + "\nCine: " + cine + "\nDía: " + dia,
 				"Reserva de Butacas",
 				JOptionPane.INFORMATION_MESSAGE
 			);
@@ -447,7 +508,6 @@ public class VentanaPrincipal extends JFrame {
 	}
 
 	// Ventana y panel del mapa
-	
 	private static class VentanaMapaCines extends JFrame {
 		private static final long serialVersionUID = 1L;
 
@@ -475,7 +535,6 @@ public class VentanaPrincipal extends JFrame {
 
 	private static class PanelMapaZonas extends JPanel {
 		private static final long serialVersionUID = 1L;
-
 		private static final String RUTA_MAPA = "/resource/provincias-comunidad-autonoma-pais-vasco.png";
 
 		private static class MarcadorMapa {
@@ -502,28 +561,24 @@ public class VentanaPrincipal extends JFrame {
 
 			inicializarPuntos();
 		}
-
+		
+		//generado con ai 
 		private void inicializarPuntos() {
 			marcadores.clear();
-
-			// Vizcaya 
 			marcadores.add(new MarcadorMapa("C.C. Zubiarte", 0.39, 0.34));
 			marcadores.add(new MarcadorMapa("Cines Max Center", 0.34, 0.31));
 			marcadores.add(new MarcadorMapa("C.C. Artea", 0.43, 0.38));
 			marcadores.add(new MarcadorMapa("Cines Nervión", 0.46, 0.35));
-
-			// Guipúzcoa 
 			marcadores.add(new MarcadorMapa("Cines Antiguo Berri", 0.56, 0.36));
 			marcadores.add(new MarcadorMapa("C.C. Garbera", 0.61, 0.34));
 			marcadores.add(new MarcadorMapa("C.C. Urbil", 0.54, 0.41));
 			marcadores.add(new MarcadorMapa("Cines Txingudi", 0.67, 0.31));
-
-			// Álava
 			marcadores.add(new MarcadorMapa("C.C. Boulevard", 0.46, 0.56));
 			marcadores.add(new MarcadorMapa("C.C. Lakua", 0.44, 0.52));
 			marcadores.add(new MarcadorMapa("Cines Gorbeia", 0.41, 0.59));
 		}
 
+		@Override
 		protected void paintComponent(Graphics g) {
 			super.paintComponent(g);
 			Graphics2D g2 = (Graphics2D) g.create();
