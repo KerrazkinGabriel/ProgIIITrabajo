@@ -91,7 +91,7 @@ public class VentanaPrincipal extends JFrame {
 			BorderFactory.createEmptyBorder(10, 20, 10, 20)
 		));
 
-		JPanel panelNavIzquierda = new JPanel(new FlowLayout(FlowLayout.LEFT, 35, 5));
+		JPanel panelNavIzquierda = new JPanel(new FlowLayout(FlowLayout.LEFT, 25, 5));
 		panelNavIzquierda.setBackground(Color.WHITE);
 
 		// comboCines
@@ -118,9 +118,18 @@ public class VentanaPrincipal extends JFrame {
 		JButton btnCombos = crearBotonBarra("Combos");
 		btnCombos.addActionListener(e -> new VentanaMerchandising().setVisible(true));
 
+		// Botón comboPeli -> Abre VentanaCombosSimple
+		JButton btnComboPeli = crearBotonBarra("comboPeli");
+		btnComboPeli.addActionListener(e -> {
+			VentanaCombosSimple vcs = new VentanaCombosSimple();
+			vcs.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+			vcs.setVisible(true);
+		});
+
 		panelNavIzquierda.add(panelCines);
 		panelNavIzquierda.add(btnPeliculas);
 		panelNavIzquierda.add(btnCombos);
+		panelNavIzquierda.add(btnComboPeli);
 
 		// Bloque arriba drcha
 		JPanel panelNavDerecha = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 5));
