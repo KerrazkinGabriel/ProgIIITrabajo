@@ -107,6 +107,18 @@ public class VentanaPago extends JFrame {
         double finalTotal = total;
         btnConfirmar.addActionListener(e -> {
             String metodo = (String) comboPago.getSelectedItem();
+            
+            if ("Tarjeta de Crédito / Débito".equals(metodo)) {
+                VentanaPagoTarjeta dialogTarjeta = new VentanaPagoTarjeta(this, finalTotal);
+                dialogTarjeta.setVisible(true); 
+
+                if (!dialogTarjeta.isPagoRealizado()) {
+                	dispose();
+                    ventanaAnterior.dispose();
+                }
+                return;
+            }
+            
             JOptionPane.showMessageDialog(
                 this,
                 String.format("¡Pago completado con éxito!\n\nImporte: %.2f €\nMétodo: %s\n\n¡Disfruta de la película!", finalTotal, metodo),
